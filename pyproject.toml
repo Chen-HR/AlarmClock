@@ -1,0 +1,28 @@
+[project]
+name = "alarmclock"
+version = "0.1.0"
+description = "An asynchronous, web-managed smart alarm clock based on ESP32 and MicroPython, featuring NTP sync, OLED display, and REST API."
+readme = "Readme.md"
+requires-python = ">=3.11"
+dependencies = [
+    # "asynchttpserver==2.1.1",
+    # "micropython-esp32-lib==0.2.2",
+    # "micropython-esp32-stubs>=1.26.0.post1",
+]
+[project.optional-dependencies]
+dev = [
+    # "micropython-esp32-stubs",
+    # "typing-extensions",
+    # "pytest", 
+]
+
+[tool.uv.sources]
+asynchttpserver = { url = "https://github.com/Chen-HR/AsyncHTTPServer/releases/download/v2.1.1-beta.1/asynchttpserver-2.1.1-py3-none-any.whl" }
+micropython-esp32-lib = { url = "https://github.com/Chen-HR/MicroPython_ESP32_lib/releases/download/v0.2.2-beta.1/micropython_esp32_lib-0.2.2-py3-none-any.whl" }
+
+[project.scripts]
+micropython_esp32_cli = "alarmclock:main"
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
