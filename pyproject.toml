@@ -8,7 +8,7 @@ dependencies = [
     # "asynchttpserver==2.1.1",
     # "micropython-esp32-lib==0.2.2",
     # "micropython-esp32-stubs>=1.26.0.post1",
-    "asynchttpserver @ https://github.com/Chen-HR/AsyncHTTPServer/releases/download/v2.2.0-beta.1/asynchttpserver-2.2.0-py3-none-any.whl",
+    "asynchttpserver @ https://github.com/Chen-HR/AsyncHTTPServer/releases/download/v2.2.1-beta.1/asynchttpserver-2.2.1-py3-none-any.whl",
     "micropython-esp32-lib @ https://github.com/Chen-HR/MicroPython-ESP32-lib/releases/download/v0.2.3-beta.1/micropython_esp32_lib-0.2.3-py3-none-any.whl",
 ]
 
