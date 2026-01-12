@@ -6,33 +6,27 @@ from asynchttpserver import AsyncServer, AsyncRequestRouteHandler
 from asynchttpserver.Method import Method
 import micropython_esp32_lib.Utils.Logging as Logging
 
-from .API import AlarmListHandler, AlarmActionHandler
+from .API import AlarmListHandler, AlarmActionHandler, SensorStatusHandler
 from .Web import StaticFileHandler
 
 logger = Logging.Logger("Server", Logging.Level.INFO)
 
 def create_server() -> AsyncServer:
-    # Router
-    router = AsyncRequestRouteHandler(Logging.Logger("HttpRouter", Logging.Level.DEBUG)) # type: ignore
+    router = AsyncRequestRouteHandler(Logging.Logger("Router", Logging.Level.DEBUG)) # type: ignore
     
-    # Web Routes
+    # Static Files
     try:
-        router.add_route("/", StaticFileHandler("lib/alarmclock/Static/index.html", "text/html", "utf-8"), [Method.GET])
-    except:
-        logger.error("Failed to add web routes.")
+        router.static("/static", "lib/alarmclock/Static", "") # type: ignore
+        router.add_route("/", StaticFileHandler("lib/alarmclock/Static/index.html", "text/html"), [Method.GET])
+    except Exception as e:
+        logger.error(f"Route Err: {e}")
     
     # API Routes
-    api_list = AlarmListHandler()
-    api_action = AlarmActionHandler()
+    router.add_route("/api/alarms", AlarmListHandler(), [Method.GET])
+    action_handler = AlarmActionHandler()
+    router.add_route("/api/alarms", action_handler, [Method.POST, Method.PUT, Method.DELETE])
+    
+    # Sensor Route
+    router.add_route("/api/sensors", SensorStatusHandler(), [Method.GET])
 
-    try:
-        router.add_route("/api/alarms", api_list, [Method.GET])
-        router.add_route("/api/alarms", api_action, [Method.POST])
-        router.add_route("/api/alarms", api_action, [Method.PUT])
-        router.add_route("/api/alarms", api_action, [Method.DELETE])
-    except:
-        logger.error("Failed to add api routes.")
-
-    # Server
-    server = AsyncServer(router, port=80, logger=Logging.Logger("HttpServer", Logging.Level.INFO)) # type: ignore
-    return server
+    return AsyncServer(router, port=80, logger=Logging.Logger("Http", Logging.Level.INFO)) # type: ignore

@@ -6,9 +6,9 @@ import micropython_esp32_lib.Utils.Logging as Logging
 import micropython_esp32_lib.System.Time.Sleep as Sleep
 import gc
 
-# Import Modules to initialize them
 try:
     from alarmclock.Device import Global as Device
+    from alarmclock.Device import Sensors as Sensors
     from alarmclock.Network import Manager as NetMgr
     from alarmclock.Clock import Manager as AlarmMgr
     from alarmclock.Network import Server as Server
@@ -16,6 +16,7 @@ try:
     from alarmclock.Device import Input as Input
 except ImportError:
     from .Device import Global as Device
+    from .Device import Sensors as Sensors
     from .Network import Manager as NetMgr
     from .Clock import Manager as AlarmMgr
     from .Network import Server as Server
@@ -27,50 +28,37 @@ async def async_gc():
         gc.collect()
         await asyncio.sleep(60)
 
-# Configure Logger
 logger = Logging.Logger("Main", Logging.Level.INFO)
 
 async def async_main():
-    logger.info("System initializing...")
-    
-    # 1. Initialize Hardware (OLED clear, etc)
+    logger.info("Init...")
     Device.init()
     
-    # 2. Start Web Server
     server = Server.create_server()
     await server.start()
     
-    # 3. Create Background Tasks
     tasks = [
-        asyncio.create_task(NetMgr.manager.keep_alive_task()), # WiFi Auto-reconnect
-        asyncio.create_task(NetMgr.manager.ntp_sync_task()),   # NTP Sync
-        asyncio.create_task(AlarmMgr.manager.check_loop()),    # Alarm Checker
-        asyncio.create_task(Display.display_task()),           # OLED UI
-        asyncio.create_task(Input.button_task()),              # Button Handler
+        asyncio.create_task(NetMgr.manager.keep_alive_task()),
+        asyncio.create_task(NetMgr.manager.ntp_sync_task()),
+        asyncio.create_task(AlarmMgr.manager.check_loop()),
+        asyncio.create_task(Display.display_task()),
+        asyncio.create_task(Input.button_task()),
+        asyncio.create_task(Sensors.sensor_task(10)), # New Sensor Task
         asyncio.create_task(async_gc())
     ]
     
-    logger.info("System started. Entering main loop.")
-    
+    logger.info("Started.")
     try:
-        # Keep main task alive
         while True:
             await Sleep.async_ms(3600)
     except asyncio.CancelledError:
-        logger.info("Main task cancelled.")
+        pass
     finally:
-        logger.info("Stopping system...")
         await server.stop()
-        for task in tasks:
-            task.cancel()
-        logger.info("System stopped.")
+        for t in tasks: t.cancel()
 
 def main():
     try:
-        # Start the asyncio loop
         asyncio.get_event_loop().run_until_complete(async_main())
-    except KeyboardInterrupt:
-        logger.info("Keyboard Interrupt. Exiting...")
-    except Exception as e:
-        logger.error(f"Critical Error: {e}")
-        # Restart logic could go here
+    except:
+        pass

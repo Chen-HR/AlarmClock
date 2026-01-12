@@ -10,14 +10,7 @@ TimeZone = 8
 
 # WiFi Configurations
 WifiConfigs: list[WiFi.Config] = [
-  WiFi.Config("NUU-EECS-CSIE-WMN", "B4-406-WMN"),
-  WiFi.Config("CSIE406_DEV", "406406406"),
-  WiFi.Config("dlink-AC58", "406406406"),
-  WiFi.Config("B4-401-2 PC3", "B4-401-2 PC3"),
-  WiFi.Config("ChenHR-SamsungGalaxyA33", "m1324002"),
-  WiFi.Config("m1324002", "m1324002"),
-  WiFi.Config("444", "obaba664"),
-  WiFi.Config("Huawei Mate 60 Pro", "0961571585"),
+  WiFi.Config("SSID", "Password")
 ]
 
 # NTP Servers
